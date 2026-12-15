@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <script>
+      (function () {
+        var view = new URLSearchParams(location.search).get("view");
+        var mobile =
+          view === "mobile"
+            ? true
+            : view === "pc"
+              ? false
+              : /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini|Mobile|HarmonyOS/i.test(
+                  navigator.userAgent || ""
+                );
+        if (mobile) location.replace("/");
+      })();
+    </script>
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>2027年考生初试成绩查询</title>
+    <link
+      rel="shortcut icon"
+      type="image/x-icon"
+      href="/vendor/t2.chei.com.cn/yz/favicon.ico"
+    />
+    <link rel="stylesheet" href="/css/pc-result.css" />
+  </head>
+
+  <body>
+    <div class="top">
+      <ul>
+        <li style="width: 980px; height: 40px">
+          <a class="img">&nbsp;</a>
+          <a href="">政策</a>
+          <a href="">资讯</a>
+          <a href="">院校库</a>
+          <a href="">专业库</a>
+          <a href="">硕士目录</a>
+          <a href="">网报公告</a>
+          <a href="">统考网报</a>
+          <a href="">成绩查询</a>
+          <a href="">网上调剂</a>
+          <a href="">推免服务</a>
+          <a href="">信息公开</a>
+          <a href="">信息公开</a>
+          <b>···</b>
+        </li>
+        <li>
+          <a href="">用户中心&nbsp;｜&nbsp;退出</a>
+        </li>
+      </ul>
+    </div>
+
+    <div class="banner">
+      <div class="banner_img">
+        <div class="banner_text">
+          <h1>2027年考生初试成绩查询</h1>
+          <p>本系统所有数据均为招生单位提供，招生单位对查询结果负责解释。</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="box">
+      <div class="box_f">
+        <ul class="i">
+          <li>
+            <ul>
+              <li>
+                <span>查询流水号:</span>
+                <b class="te" id="pcSerialNumber">---</b>
+              </li>
+              <li>
+                <span>姓名:</span>
+                <b class="te" id="pcName">---</b>
+              </li>
+              <li>
+                <span>报名号:</span>
+                <b class="te" id="pcRegNo">---</b>
+              </li>
+              <li>
+                <span>准考证号:</span>
+                <b class="te" id="pcExamNo">---</b>
+              </li>
+              <li>
+                <span>总分:</span>
+                <b class="te" id="pcTotal">---</b>
+              </li>
+              <li>
+                <span>第一门:</span>
+                <b class="te" id="pcSub1">---</b>
+              </li>
+              <li>
+                <span>第二门:</span>
+                <b class="te" id="pcSub2">---</b>
+              </li>
+              <li>
+                <span>第三门:</span>
+                <b class="te" id="pcSub3">---</b>
+              </li>
+              <li>
+                <span>第四门:</span>
+                <b class="te" id="pcSub4">---</b>
+              </li>
+              <li>
+                <span>备注:</span>
+                <b class="te" id="pcRemark">---</b>
+              </li>
+            </ul>
+            <a class="bo" id="pcBack" href="/pc.html">返回</a>
+          </li>
+          <li>
+            <div class="t">
+              <p>招生单位说明</p>
+              <p id="pcUnitDesc">---</p>
+            </div>
+          </li>
+        </ul>
+      </div>
+      <p>
+        注:若查询的成绩为负值，表示有缺考违纪等情况。若仍对查询结果有疑问，请咨询相应的招生单位.
+      </p>
+    </div>
+
+    <div class="bottom">
+      <ul style="margin-bottom: 20px">
+        <li>
+          <a href="">学信网</a>
+          <a href="">中心简介</a>
+          <a href="">关于我们</a>
+          <a href="">版权声明</a>
+          <a href="">帮助中心</a>
+          <a href="">网站地图</a>
+          <a href="">网站宣传</a>
+        </li>
+        <li>
+          <a href="">官方微信</a>
+          <a href="">官方微博</a>
+        </li>
+      </ul>
+
+      <ul>
+        <li>
+          <a href=""
+            >主办单位：教育部学生服务与素质发展中心（原全国高等学校学生信息咨询与就业指导中心）</a
+          >
+        </li>
+        <li>
+          <a href="">客服热线：010-67410388</a>
+        </li>
+      </ul>
+      <ul>
+        <li>
+          <a href="">Copyright © 2003-2027 学信网 All Rights Reserved</a>
+        </li>
+        <li>
+          <a href="">客服邮箱：kefu#chsi.com.cn（将#替换为@）</a>
+        </li>
+      </ul>
+      <ul>
+        <li>
+          <a href="">
+            京ICP备19004913号-1
+            <img
+              src="/vendor/t1.chei.com.cn/chsi/images/jgwab.png"
+              alt=""
+              style="width: 20px; height: 20px"
+            />
+            京公网安备11010202009747号
+          </a>
+        </li>
+      </ul>
+    </div>
+
+    <div id="saveToast" class="save-toast" role="status"></div>
+
+    <script src="/js/app-config.js"></script>
+    <script src="/js/api.js"></script>
+    <script src="/js/pc-result.js"></script>
+  </body>
+</html>

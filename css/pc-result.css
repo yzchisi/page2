@@ -1,0 +1,267 @@
+/* Desktop result page — extracted from the replicated pc_2.vue component.
+   This page intentionally does NOT load the iView/Vant vendor stylesheets:
+   iView's global box-sizing would shrink the 1180x620 result card. */
+html,
+body {
+  background: #fff;
+}
+
+body {
+  padding: 0;
+  margin: 0;
+  /* The replicated app forced 12px on <body>; the result page inherited it. */
+  font-size: 12px;
+  /* Same stack as the global App.vue style of the replicated project, so the
+     result page renders with Microsoft YaHei on Windows exactly like before
+     the merge (the old scoped body rule never matched and was ignored). */
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC",
+    "Hiragino Sans GB", "Microsoft YaHei", "Helvetica Neue", Helvetica, Arial,
+    sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+  padding: 0;
+}
+
+a {
+  text-decoration: none;
+}
+
+li {
+  list-style: none;
+}
+
+.top {
+  height: 40px;
+  line-height: 40px;
+  background-color: #f7f9fa;
+  border-bottom: 1px solid #d6d6d6;
+}
+
+.top ul {
+  width: 1180px;
+  margin: 0 auto;
+  display: flex;
+  justify-content: space-between;
+  padding: 0;
+}
+
+.img {
+  display: inline-block;
+  width: 45px;
+  height: 40px;
+  padding-left: 50px;
+  margin-right: 15px;
+  margin-left: 0;
+  margin-top: -1px;
+  background-image: -webkit-image-set(
+    url("/vendor/t2.chei.com.cn/yz/assets/images/logo-min.png") 1x,
+    url("/vendor/t4.chei.com.cn/yz/assets/images/logo-min2x.png") 2x
+  );
+  background-repeat: no-repeat;
+  background-position: 0 11px;
+  color: #1887e0;
+  font-weight: 700;
+  vertical-align: middle;
+}
+
+.top ul li a {
+  margin: 0 10px;
+  text-decoration: none;
+  color: #13161b;
+  font-size: 12px;
+}
+
+.top ul li b {
+  color: #8d949f;
+  line-height: 40px;
+  font-size: 20px;
+  position: relative;
+  top: 4px;
+}
+
+.banner {
+  background: linear-gradient(179deg, #2094f0 0%, #1787e0 53%);
+  margin-bottom: 10px;
+  height: 148px;
+}
+
+.banner_img {
+  height: 148px;
+  background: url("/vendor/t2.chei.com.cn/yz/assets/images/header-banner.png")
+    no-repeat center top;
+  color: #fff;
+  text-shadow: 0 2px 2px rgba(0, 0, 0, 0.06);
+}
+
+.banner_text {
+  height: 128px;
+  line-height: 128px;
+  text-align: center;
+}
+
+.banner_text h1 {
+  height: 50px;
+  font-size: 38px;
+  font-weight: 700;
+}
+
+.banner_text p {
+  margin-top: -10px;
+  font-size: 13px;
+}
+
+.box {
+  margin: 20px 0;
+}
+
+.box p {
+  width: 1180px;
+  margin: 20px auto 0;
+  color: #999;
+}
+
+.box_f {
+  width: 1060px;
+  /* Let the card grow when the serial-number row is present. */
+  height: auto;
+  min-height: 500px;
+  margin: 0 auto;
+  border: 1px solid #e5e5e5;
+  padding: 60px;
+}
+
+.box_f ul span {
+  color: #999;
+  display: inline-block;
+  margin-right: 15px;
+  width: 100px;
+  text-align: right;
+}
+
+.box_f ul li {
+  line-height: 50px;
+  height: 50px;
+}
+
+.bottom {
+  background: #282828;
+  color: #ababab;
+  height: 166px;
+  padding-top: 32px;
+  text-align: left;
+}
+
+.bottom ul {
+  display: flex;
+  justify-content: space-between;
+  width: 1180px;
+  margin: 0 auto;
+  line-height: 26px;
+}
+
+.bottom ul a {
+  margin-right: 15px;
+  color: #ababab;
+  font-size: 14px;
+}
+
+.bottom ul svg {
+  width: 23px;
+  height: 23px;
+  position: relative;
+  top: 7px;
+}
+
+.bottom ul li:nth-child(2) {
+  width: 315px;
+  font-size: 14px;
+}
+
+.bo {
+  display: block;
+  color: #fff !important;
+  background-color: #3093ea;
+  width: 70px !important;
+  text-align: center;
+  position: relative;
+  left: 36%;
+  line-height: 40px;
+  border-radius: 5px;
+  font-weight: 400;
+  font-size: 17px;
+}
+
+.i {
+  display: flex;
+  justify-content: space-between;
+}
+
+.t {
+  width: 256px;
+  background-color: #fafcf9;
+  padding: 9px 25px;
+  line-height: 30px;
+}
+
+.t p {
+  width: 100%;
+  word-break: break-all;
+  color: #333 !important;
+}
+
+.te {
+  color: #000 !important;
+  width: 10px;
+  font-weight: 400;
+}
+
+/* The result card is meant to look exactly like the original page, so the
+   "this field can be edited" hint only appears once the pointer is over it. */
+.editable-field[contenteditable="true"] {
+  cursor: text;
+}
+
+.editable-field[contenteditable="true"]:hover {
+  outline: 1px dashed #b9d9f2;
+  outline-offset: 3px;
+}
+
+.editable-field[contenteditable="true"]:focus {
+  outline: 1px solid #1887e0;
+  outline-offset: 3px;
+  background: #f5fbff;
+}
+
+/* Small non-blocking feedback shown after an inline save. */
+.save-toast {
+  position: fixed;
+  left: 50%;
+  bottom: 42px;
+  z-index: 9999;
+  transform: translate(-50%, 12px);
+  padding: 9px 18px;
+  border-radius: 4px;
+  background: rgba(0, 0, 0, 0.78);
+  color: #fff;
+  font-size: 13px;
+  line-height: 1.4;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.save-toast.is-visible {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+.save-toast.is-error {
+  background: rgba(190, 45, 45, 0.92);
+}
