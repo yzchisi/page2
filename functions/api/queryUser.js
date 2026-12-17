@@ -10,10 +10,25 @@ function corsJson(data, status = 200) {
   });
 }
 
+// ========== IP 限流防护（D1 原子计数，每日 100 次） ==========
+// 使用一条 upsert 完成「未到上限则 +1，已到上限则不写」：
+// meta.changes > 0 表示本次允许并已计数；为 0 表示已达上限。
+async function consumeDailyLimit(db, limitKey, limit) {
+  const now = new Date().toISOString();
+  const result = await db.prepare(`
+    INSERT INTO rate_limits (limit_key, count, updated_at)
+    VALUES (?, 1, ?)
+    ON CONFLICT(limit_key) DO UPDATE SET
+      count = count + 1,
+      updated_at = excluded.updated_at
+    WHERE count < ?
+  `).bind(limitKey, now, limit).run();
+  return !!(result && result.meta && result.meta.changes > 0);
+}
+
 export async function onRequestPost(context) {
   const { request, env } = context;
 
-  // ========== IP 限流防护 ==========
   const clientIP = request.headers.get('CF-Connecting-IP');
   if (!clientIP) {
     return corsJson({ code: -1, msg: "无法验证访问来源" });
@@ -21,20 +36,6 @@ export async function onRequestPost(context) {
   const today = new Date().toISOString().split('T')[0];
   const limitKey = `query_user_limit_${clientIP}_${today}`;
   const DAILY_QUERY_LIMIT = 100;
-  let requestCount = 0;
-  try {
-    const storedCount = await env.KV_NAMESPACE.get(limitKey);
-    requestCount = storedCount ? parseInt(storedCount) : 0;
-  } catch (e) {
-    console.error('KV 读取失败：', e);
-    return corsJson({ code: -1, msg: "服务临时异常，请稍后再试" });
-  }
-  if (requestCount >= DAILY_QUERY_LIMIT) {
-    return corsJson({
-      code: -1,
-      msg: `今日查询次数已达上限（${DAILY_QUERY_LIMIT} 次），请明日再试`
-    });
-  }
 
   // ========== 业务逻辑 ==========
   try {
@@ -57,9 +58,20 @@ export async function onRequestPost(context) {
       return corsJson({ code: 0, msg: "用户不存在" });
     }
 
-    await env.KV_NAMESPACE.put(limitKey, (requestCount + 1).toString(), {
-      expirationTtl: 86400
-    });
+    // 只对成功查询计数（保持与原 KV 版本一致：用户不存在不扣次数）
+    let allowed;
+    try {
+      allowed = await consumeDailyLimit(db, limitKey, DAILY_QUERY_LIMIT);
+    } catch (e) {
+      console.error('D1 限流计数失败：', e);
+      return corsJson({ code: -1, msg: "服务临时异常，请稍后再试" });
+    }
+    if (!allowed) {
+      return corsJson({
+        code: -1,
+        msg: `今日查询次数已达上限（${DAILY_QUERY_LIMIT} 次），请明日再试`
+      });
+    }
 
     const u = results[0];
     return corsJson({
