@@ -35,7 +35,6 @@ export async function onRequestPost(context) {
   }
 
   const today = new Date().toISOString().split('T')[0];
-  const limitKey = `save_score_limit_${clientIP}_${today}`;
   const DAILY_SAVE_LIMIT = 20;
 
   try {
@@ -49,6 +48,9 @@ export async function onRequestPost(context) {
       return corsJson({ code: -1, msg: "缺少准考证号" });
     }
 
+    // 修改次数按「IP + 准考证号」每日计数：同一校园网/宿舍出口 IP 下，
+    // 不同考生各自享有 20 次，互不占用（同一考生换 IP 会单独计数）。
+    const limitKey = `save_score_limit_${clientIP}_${examId}_${today}`;
     const db = context.env.DB;
 
     // 先占次数再写库：超过上限的请求不会改动成绩
