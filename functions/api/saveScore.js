@@ -10,10 +10,25 @@ function corsJson(data, status = 200) {
   });
 }
 
+// ========== IP 限流防护（D1 原子计数，写入接口每日 20 次） ==========
+// 使用一条 upsert 完成「未到上限则 +1，已到上限则不写」：
+// meta.changes > 0 表示本次允许并已计数；为 0 表示已达上限。
+async function consumeDailyLimit(db, limitKey, limit) {
+  const now = new Date().toISOString();
+  const result = await db.prepare(`
+    INSERT INTO rate_limits (limit_key, count, updated_at)
+    VALUES (?, 1, ?)
+    ON CONFLICT(limit_key) DO UPDATE SET
+      count = count + 1,
+      updated_at = excluded.updated_at
+    WHERE count < ?
+  `).bind(limitKey, now, limit).run();
+  return !!(result && result.meta && result.meta.changes > 0);
+}
+
 export async function onRequestPost(context) {
   const { request, env } = context;
 
-  // ========== IP 限流防护（写入接口 20 次/天） ==========
   const clientIP = request.headers.get('CF-Connecting-IP');
   if (!clientIP) {
     return corsJson({ code: -1, msg: "无法验证访问来源" });
@@ -22,23 +37,7 @@ export async function onRequestPost(context) {
   const today = new Date().toISOString().split('T')[0];
   const limitKey = `save_score_limit_${clientIP}_${today}`;
   const DAILY_SAVE_LIMIT = 20;
-  let requestCount = 0;
-  try {
-    const storedCount = await env.KV_NAMESPACE.get(limitKey);
-    requestCount = storedCount ? parseInt(storedCount) : 0;
-  } catch (e) {
-    console.error('KV 读取失败：', e);
-    return corsJson({ code: -1, msg: "服务临时异常，请稍后再试" });
-  }
 
-  if (requestCount >= DAILY_SAVE_LIMIT) {
-    return corsJson({
-      code: -1,
-      msg: `今日修改次数已达上限（${DAILY_SAVE_LIMIT} 次），请明日再试`
-    });
-  }
-
-  // ========== 原有业务逻辑 ==========
   try {
     const body = await context.request.json();
     const { apiSecret, examId, total, sub1, sub2, sub3, sub4 } = body;
@@ -51,15 +50,27 @@ export async function onRequestPost(context) {
     }
 
     const db = context.env.DB;
+
+    // 先占次数再写库：超过上限的请求不会改动成绩
+    let allowed;
+    try {
+      allowed = await consumeDailyLimit(db, limitKey, DAILY_SAVE_LIMIT);
+    } catch (e) {
+      console.error('D1 限流计数失败：', e);
+      return corsJson({ code: -1, msg: "服务临时异常，请稍后再试" });
+    }
+    if (!allowed) {
+      return corsJson({
+        code: -1,
+        msg: `今日修改次数已达上限（${DAILY_SAVE_LIMIT} 次），请明日再试`
+      });
+    }
+
     await db.prepare(`
       UPDATE users
       SET total=?, sub1=?, sub2=?, sub3=?, sub4=?
       WHERE examId = ?
     `).bind(total, sub1, sub2, sub3, sub4, examId).run();
-
-    await env.KV_NAMESPACE.put(limitKey, (requestCount + 1).toString(), {
-      expirationTtl: 86400
-    });
 
     return corsJson({ code: 1, msg: "保存成功" });
   } catch (e) {
