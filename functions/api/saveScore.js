@@ -34,6 +34,11 @@ export async function onRequestPost(context) {
     return corsJson({ code: -1, msg: "无法验证访问来源" });
   }
 
+  // 应急开关 READONLY=1：暂停所有保存，保护 D1 写入额度（查询不受影响）
+  if (env.READONLY === "1" || env.READONLY === "true") {
+    return corsJson({ code: -1, msg: "系统繁忙，暂时无法修改成绩，请稍后再试" });
+  }
+
   const today = new Date().toISOString().split('T')[0];
   const DAILY_SAVE_LIMIT = 20;
 
