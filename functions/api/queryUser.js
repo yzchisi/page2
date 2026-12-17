@@ -34,7 +34,6 @@ export async function onRequestPost(context) {
     return corsJson({ code: -1, msg: "无法验证访问来源" });
   }
   const today = new Date().toISOString().split('T')[0];
-  const limitKey = `query_user_limit_${clientIP}_${today}`;
   const DAILY_QUERY_LIMIT = 100;
 
   // ========== 业务逻辑 ==========
@@ -49,6 +48,9 @@ export async function onRequestPost(context) {
       return corsJson({ code: -1, msg: "信息不能为空" });
     }
 
+    // 查询次数按「IP + 准考证号」每日计数：同一校园网/宿舍出口 IP 下，
+    // 不同考生各自享有 100 次，互不占用（同一考生换 IP 会单独计数）。
+    const limitKey = `query_user_limit_${clientIP}_${examId}_${today}`;
     const db = context.env.DB;
     const { results } = await db.prepare(`
       SELECT * FROM users WHERE name = ? AND idCard = ? AND examId = ?
