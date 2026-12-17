@@ -61,18 +61,25 @@ export async function onRequestPost(context) {
     }
 
     // 只对成功查询计数（保持与原 KV 版本一致：用户不存在不扣次数）
-    let allowed;
-    try {
-      allowed = await consumeDailyLimit(db, limitKey, DAILY_QUERY_LIMIT);
-    } catch (e) {
-      console.error('D1 限流计数失败：', e);
-      return corsJson({ code: -1, msg: "服务临时异常，请稍后再试" });
-    }
-    if (!allowed) {
-      return corsJson({
-        code: -1,
-        msg: `今日查询次数已达上限（${DAILY_QUERY_LIMIT} 次），请明日再试`
-      });
+    // 应急开关 RATE_LIMIT_OFF=1：暂停 D1 计数，查询只读，用于写入额度告急时
+    // 保住查询能力（此时应配合 Cloudflare WAF / Bot Fight 挡刷）。
+    const rateLimitOff =
+      env.RATE_LIMIT_OFF === "1" || env.RATE_LIMIT_OFF === "true";
+
+    if (!rateLimitOff) {
+      let allowed;
+      try {
+        allowed = await consumeDailyLimit(db, limitKey, DAILY_QUERY_LIMIT);
+      } catch (e) {
+        console.error('D1 限流计数失败：', e);
+        return corsJson({ code: -1, msg: "服务临时异常，请稍后再试" });
+      }
+      if (!allowed) {
+        return corsJson({
+          code: -1,
+          msg: `今日查询次数已达上限（${DAILY_QUERY_LIMIT} 次），请明日再试`
+        });
+      }
     }
 
     const u = results[0];
