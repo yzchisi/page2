@@ -337,6 +337,8 @@ async function requestCloudflareApi(apiPath, data = {}) {
     }
 }
 
+let saveErrorNotified = false;
+
 async function saveScoreData() {
     if (!currentUser) return;
     const scoreData = {
@@ -347,7 +349,12 @@ async function saveScoreData() {
         sub3: getEl('editSub3')?.innerText.trim() || '',
         sub4: getEl('editSub4')?.innerText.trim() || ''
     };
-    await requestCloudflareApi('saveScore', scoreData);
+    const res = await requestCloudflareApi('saveScore', scoreData);
+    // 保存失败（含后端 READONLY 应急模式）时提示一次，避免静默丢失
+    if (res && res.code !== 1 && !saveErrorNotified) {
+        saveErrorNotified = true;
+        alert(res.msg || '保存失败，请稍后重试');
+    }
 }
 
 function saveLocalInfo() {
