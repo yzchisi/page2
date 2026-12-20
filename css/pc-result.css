@@ -163,11 +163,11 @@ li {
   position: relative;
   box-sizing: border-box;
   width: 1180px;
-  /* 与截图中约 1180x470 的卡片比例一致 */
-  min-height: 470px;
+  /* 与目标截图一致：卡片约 1180x510 */
+  min-height: 510px;
   margin: 0 auto;
   border: 1px solid #e5e5e5;
-  padding: 34px 0 32px;
+  padding: 34px 0 0;
   background: #fff;
   overflow: hidden;
 }
@@ -177,7 +177,6 @@ li {
   z-index: 1;
   display: flex;
   flex-direction: column;
-  min-height: 402px;
 }
 
 /* 字段整体左右居中：整列宽度取最长一行，标签列固定宽度右对齐 */
@@ -190,15 +189,16 @@ li {
 .fields li {
   display: flex;
   align-items: center;
-  height: 34px;
-  line-height: 34px;
+  height: 36px;
+  line-height: 36px;
   font-size: 14px;
   margin: 0;
   padding: 0;
 }
 
+/* 目标截图中 总分 前、备注 前各有一段额外分组间距 */
 .fields li.is-group-start {
-  margin-top: 14px;
+  margin-top: 15px;
 }
 
 .fields span {
@@ -248,11 +248,10 @@ li {
   align-self: center;
   color: #fff !important;
   background-color: #3093ea;
-  width: 64px !important;
+  width: 56px !important;
   height: 32px;
   text-align: center;
-  /* 上下自动外边距：在字段区下方的剩余空间里上下居中 */
-  margin: auto auto;
+  margin: 9px auto 0;
   line-height: 32px;
   border-radius: 3px;
   font-weight: 400;
@@ -282,11 +281,11 @@ li {
   position: absolute;
   white-space: nowrap;
   color: #d0d0d0;
-  opacity: 0.6;
+  opacity: 0.4;
   font-size: 22px;
   font-family: Arial, "Microsoft YaHei", sans-serif;
-  transform: rotate(-30deg);
-  -webkit-transform: rotate(-30deg);
+  transform: rotate(-20deg);
+  -webkit-transform: rotate(-20deg);
   transform-origin: center center;
   user-select: none;
 }
