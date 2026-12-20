@@ -24,7 +24,7 @@
       type="image/x-icon"
       href="/vendor/t2.chei.com.cn/yz/favicon.ico"
     />
-    <link rel="stylesheet" href="/css/pc-result.css" />
+    <link rel="stylesheet" href="/css/pc-result.css?v=20261221-1" />
   </head>
 
   <body>
@@ -62,62 +62,62 @@
     </div>
 
     <div class="box">
-      <div class="box_f">
-        <ul class="i">
-          <li>
-            <ul>
-              <li>
-                <span>查询流水号:</span>
-                <b class="te" id="pcSerialNumber">---</b>
-              </li>
-              <li>
-                <span>姓名:</span>
-                <b class="te" id="pcName">---</b>
-              </li>
-              <li>
-                <span>报名号:</span>
-                <b class="te" id="pcRegNo">---</b>
-              </li>
-              <li>
-                <span>准考证号:</span>
-                <b class="te" id="pcExamNo">---</b>
-              </li>
-              <li>
-                <span>总分:</span>
-                <b class="te" id="pcTotal">---</b>
-              </li>
-              <li>
-                <span>第一门:</span>
-                <b class="te" id="pcSub1">---</b>
-              </li>
-              <li>
-                <span>第二门:</span>
-                <b class="te" id="pcSub2">---</b>
-              </li>
-              <li>
-                <span>第三门:</span>
-                <b class="te" id="pcSub3">---</b>
-              </li>
-              <li>
-                <span>第四门:</span>
-                <b class="te" id="pcSub4">---</b>
-              </li>
-              <li>
-                <span>备注:</span>
-                <b class="te" id="pcRemark">---</b>
-              </li>
-            </ul>
-            <a class="bo" id="pcBack" href="/pc.html">返回</a>
-          </li>
-          <li>
-            <div class="t">
-              <p>招生单位说明</p>
-              <p id="pcUnitDesc">---</p>
-            </div>
-          </li>
-        </ul>
+      <!-- 招生单位说明：位于白色结果卡片顶部，与卡片同宽 -->
+      <div class="unit-notice">
+        <p class="unit-notice-title">招生单位说明</p>
+        <p class="unit-notice-desc" id="pcUnitDesc">---</p>
       </div>
-      <p>
+
+      <div class="box_f">
+        <!-- 斜向重复水印，内容取 D1 的报考单位（unit），与手机端一致 -->
+        <div class="pc-watermark" id="pcWatermark" aria-hidden="true"></div>
+        <div class="box_f_inner">
+          <ul class="fields">
+            <li>
+              <span>查询流水号:</span>
+              <b class="te" id="pcSerialNumber">---</b>
+            </li>
+            <li>
+              <span>姓名:</span>
+              <b class="te" id="pcName">---</b>
+            </li>
+            <li>
+              <span>报名号:</span>
+              <b class="te" id="pcRegNo">---</b>
+            </li>
+            <li>
+              <span>准考证号:</span>
+              <b class="te" id="pcExamNo">---</b>
+            </li>
+            <li class="is-group-start">
+              <span>总分:</span>
+              <b class="te" id="pcTotal">---</b>
+            </li>
+            <li>
+              <span>第一门:</span>
+              <b class="te" id="pcSub1">---</b>
+            </li>
+            <li>
+              <span>第二门:</span>
+              <b class="te" id="pcSub2">---</b>
+            </li>
+            <li>
+              <span>第三门:</span>
+              <b class="te" id="pcSub3">---</b>
+            </li>
+            <li>
+              <span>第四门:</span>
+              <b class="te" id="pcSub4">---</b>
+            </li>
+            <li>
+              <span>备注:</span>
+              <b class="te" id="pcRemark">---</b>
+            </li>
+          </ul>
+          <a class="bo" id="pcBack" href="/pc.html">返回</a>
+        </div>
+      </div>
+      <p class="box_note">
         注:若查询的成绩为负值，表示有缺考违纪等情况。若仍对查询结果有疑问，请咨询相应的招生单位.
       </p>
     </div>
@@ -176,6 +176,6 @@
 
     <script src="/js/app-config.js?v=20261220-3"></script>
     <script src="/js/api.js?v=20261220-3"></script>
-    <script src="/js/pc-result.js?v=20261220-3"></script>
+    <script src="/js/pc-result.js?v=20261221-1"></script>
   </body>
 </html>
