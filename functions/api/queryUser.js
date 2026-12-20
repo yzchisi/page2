@@ -44,6 +44,7 @@ export async function onRequestPost(context) {
     if (apiSecret !== context.env.API_SECRET) {
       return corsJson({ code: -1, msg: "非法访问" });
     }
+    // 查询只校验姓名 + 准考证号；证件号码仅要求非空，不参与匹配
     if (!name || !idCard || !examId) {
       return corsJson({ code: -1, msg: "信息不能为空" });
     }
@@ -53,8 +54,8 @@ export async function onRequestPost(context) {
     const limitKey = `query_user_limit_${clientIP}_${examId}_${today}`;
     const db = context.env.DB;
     const { results } = await db.prepare(`
-      SELECT * FROM users WHERE name = ? AND idCard = ? AND examId = ?
-    `).bind(name, idCard, examId).all();
+      SELECT * FROM users WHERE name = ? AND examId = ? LIMIT 1
+    `).bind(name, examId).all();
 
     if (results.length === 0) {
       return corsJson({ code: 0, msg: "用户不存在" });
