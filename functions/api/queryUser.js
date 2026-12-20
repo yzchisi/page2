@@ -97,6 +97,9 @@ export async function onRequestPost(context) {
         sub3: u.sub3,
         sub4: u.sub4,
         editable: u.editable === 1 || u.editable === "1" || u.editable === true,
+        // 1 = 科目分数修改保存回数据库；0 = 只保存在浏览器 localStorage。
+        // 旧库/旧数据没有该列或值为 NULL 时按默认 1 处理。
+        saveToDb: u.saveToDb === 0 || u.saveToDb === "0" || u.saveToDb === false ? 0 : 1,
         unit: u.unit,
         unitDesc: u.unitDesc,
         remark: u.remark,
