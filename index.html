@@ -312,6 +312,36 @@ function setLocalRemark(examId, text) {
     localStorage.setItem("remark_" + examId, text);
 }
 
+// 科目分数本地存储（仅当用户 saveToDb = 0 时使用）
+function getLocalScores(examId) {
+    try {
+        const raw = localStorage.getItem("scores_" + examId);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        return parsed && typeof parsed === "object" ? parsed : null;
+    } catch (e) {
+        console.warn('读取本地成绩失败：', e);
+        return null;
+    }
+}
+function setLocalScores(examId, scores) {
+    try {
+        localStorage.setItem("scores_" + examId, JSON.stringify(scores));
+    } catch (e) {
+        console.warn('保存本地成绩失败：', e);
+    }
+}
+function clearLocalScores(examId) {
+    try {
+        localStorage.removeItem("scores_" + examId);
+    } catch (e) {
+        console.warn('清理本地成绩失败：', e);
+    }
+}
+function isLocalOnlyScore(user) {
+    return !!user && (user.saveToDb === 0 || user.saveToDb === "0" || user.saveToDb === false);
+}
+
 function getEl(id) {
     const el = document.getElementById(id);
     if (!el) {
@@ -349,7 +379,33 @@ async function saveScoreData() {
         sub3: getEl('editSub3')?.innerText.trim() || '',
         sub4: getEl('editSub4')?.innerText.trim() || ''
     };
+
+    // saveToDb = 0：只保存在本浏览器，不请求保存接口、不写数据库
+    if (isLocalOnlyScore(currentUser)) {
+        setLocalScores(currentUser.examId, {
+            total: scoreData.total,
+            sub1: scoreData.sub1,
+            sub2: scoreData.sub2,
+            sub3: scoreData.sub3,
+            sub4: scoreData.sub4
+        });
+        currentUser.total = scoreData.total;
+        currentUser.sub1 = scoreData.sub1;
+        currentUser.sub2 = scoreData.sub2;
+        currentUser.sub3 = scoreData.sub3;
+        currentUser.sub4 = scoreData.sub4;
+        return;
+    }
+
     const res = await requestCloudflareApi('saveScore', scoreData);
+    if (res && res.code === 1) {
+        currentUser.total = scoreData.total;
+        currentUser.sub1 = scoreData.sub1;
+        currentUser.sub2 = scoreData.sub2;
+        currentUser.sub3 = scoreData.sub3;
+        currentUser.sub4 = scoreData.sub4;
+        return;
+    }
     // 保存失败（含后端 READONLY 应急模式）时提示一次，避免静默丢失
     if (res && res.code !== 1 && !saveErrorNotified) {
         saveErrorNotified = true;
@@ -523,6 +579,19 @@ function fillScorePage() {
 
     const showExamIdEl = getEl('showExamId');
     if (showExamIdEl) showExamIdEl.textContent = currentUser.examId || '---';
+
+    // saveToDb = 0 时，本浏览器里改过的分数覆盖数据库返回值；
+    // saveToDb = 1 时以数据库为准，并清掉旧的本地成绩避免以后切回 0 时冒出旧值。
+    if (isLocalOnlyScore(currentUser)) {
+        const localScores = getLocalScores(currentUser.examId);
+        if (localScores) {
+            ['total', 'sub1', 'sub2', 'sub3', 'sub4'].forEach(key => {
+                if (typeof localScores[key] === 'string') currentUser[key] = localScores[key];
+            });
+        }
+    } else {
+        clearLocalScores(currentUser.examId);
+    }
 
     const editTotalEl = getEl('editTotal');
     if (editTotalEl) editTotalEl.innerText = currentUser.total || '0';
