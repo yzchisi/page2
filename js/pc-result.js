@@ -76,6 +76,13 @@
     );
   }
 
+  function isDbSaveMode(user) {
+    return (
+      !!user &&
+      (user.saveToDb === 1 || user.saveToDb === "1" || user.saveToDb === true)
+    );
+  }
+
   function getLocalScores(examId) {
     try {
       var raw = localStorage.getItem("scores_" + examId);
@@ -125,6 +132,21 @@
     }, 2200);
   }
 
+  function saveScoresLocally(payload) {
+    setLocalScores(currentUser.examId, {
+      total: payload.total,
+      sub1: payload.sub1,
+      sub2: payload.sub2,
+      sub3: payload.sub3,
+      sub4: payload.sub4
+    });
+    SCORE_KEYS.forEach(function (key) {
+      currentUser[key] = payload[key];
+    });
+    currentUser.saveToDb = 0;
+    persistCache();
+  }
+
   async function saveScores() {
     if (!currentUser || !currentUser.examId) return;
 
@@ -139,24 +161,22 @@
 
     // saveToDb = 0：只保存在本浏览器，不请求保存接口、不写数据库
     if (isLocalOnlyScore(currentUser)) {
-      setLocalScores(currentUser.examId, {
-        total: payload.total,
-        sub1: payload.sub1,
-        sub2: payload.sub2,
-        sub3: payload.sub3,
-        sub4: payload.sub4
-      });
-      SCORE_KEYS.forEach(function (key) {
-        currentUser[key] = payload[key];
-      });
-      persistCache();
-      showToast("已保存到本地");
+      saveScoresLocally(payload);
       return;
     }
 
     try {
       var res = await window.requestAppApi("saveScore", payload);
       if (!res || res.code !== 1) {
+        // 兜底：即使前端拿到的旧数据没有 saveToDb，只要后端明确说“只保存在本地”，
+        // 就直接存本地，不弹错误提示。
+        if (
+          res &&
+          res.msg === "该成绩仅保存在本地，无法写入数据库"
+        ) {
+          saveScoresLocally(payload);
+          return;
+        }
         showToast((res && res.msg) || "保存失败，请稍后重试", true);
         return;
       }
@@ -167,7 +187,6 @@
       currentUser.sub3 = payload.sub3;
       currentUser.sub4 = payload.sub4;
       persistCache();
-      showToast("保存成功");
     } catch (error) {
       console.error("saveScore 请求失败:", error);
       showToast("保存失败，请稍后重试", true);
@@ -189,7 +208,6 @@
     currentUser.unitDesc = unitDesc;
     currentUser.remark = remark;
     persistCache();
-    showToast("已保存到本地");
   }
 
   function applyEditableState() {
@@ -247,8 +265,9 @@
 
     // saveToDb = 0 时，本浏览器里改过的分数覆盖数据库返回值；
     // saveToDb = 1 时以数据库为准，并清掉旧的本地成绩避免以后切回 0 时冒出旧值。
-    if (isLocalOnlyScore(currentUser)) {
-      var localScores = getLocalScores(examId);
+    // 若接口未返回 saveToDb（旧接口/缓存），只要本地已有成绩就按本地显示。
+    var localScores = getLocalScores(examId);
+    if (isLocalOnlyScore(currentUser) || (!isDbSaveMode(currentUser) && localScores)) {
       if (localScores) {
         SCORE_KEYS.forEach(function (key) {
           if (typeof localScores[key] === "string") {
@@ -256,7 +275,7 @@
           }
         });
       }
-    } else {
+    } else if (isDbSaveMode(currentUser)) {
       clearLocalScores(examId);
     }
 
