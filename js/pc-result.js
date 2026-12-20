@@ -3,7 +3,8 @@
  *
  * Mirrors the mobile page's inline-editing logic:
  *   - `editable` from the D1 row decides whether fields can be changed.
- *   - total / sub1..sub4 are written back through saveScore.
+ *   - total / sub1..sub4 are written back through saveScore when `saveToDb`
+ *     is 1 (default); when `saveToDb` is 0 they are kept in localStorage only.
  *   - serial number / unit description / remark are stored in localStorage,
  *     keyed by examId, exactly like the mobile page.
  */
@@ -66,6 +67,43 @@
     return /^招生单位说明\s*[:：]/.test(value) ? value : "招生单位说明:" + value;
   }
 
+  var SCORE_KEYS = ["total", "sub1", "sub2", "sub3", "sub4"];
+
+  function isLocalOnlyScore(user) {
+    return (
+      !!user &&
+      (user.saveToDb === 0 || user.saveToDb === "0" || user.saveToDb === false)
+    );
+  }
+
+  function getLocalScores(examId) {
+    try {
+      var raw = localStorage.getItem("scores_" + examId);
+      if (!raw) return null;
+      var parsed = JSON.parse(raw);
+      return parsed && typeof parsed === "object" ? parsed : null;
+    } catch (error) {
+      console.warn("读取本地成绩失败", error);
+      return null;
+    }
+  }
+
+  function setLocalScores(examId, scores) {
+    try {
+      localStorage.setItem("scores_" + examId, JSON.stringify(scores));
+    } catch (error) {
+      console.warn("保存本地成绩失败", error);
+    }
+  }
+
+  function clearLocalScores(examId) {
+    try {
+      localStorage.removeItem("scores_" + examId);
+    } catch (error) {
+      console.warn("清理本地成绩失败", error);
+    }
+  }
+
   function persistCache() {
     if (!currentUser) return;
     try {
@@ -98,6 +136,23 @@
       sub3: textOf("pcSub3"),
       sub4: textOf("pcSub4")
     };
+
+    // saveToDb = 0：只保存在本浏览器，不请求保存接口、不写数据库
+    if (isLocalOnlyScore(currentUser)) {
+      setLocalScores(currentUser.examId, {
+        total: payload.total,
+        sub1: payload.sub1,
+        sub2: payload.sub2,
+        sub3: payload.sub3,
+        sub4: payload.sub4
+      });
+      SCORE_KEYS.forEach(function (key) {
+        currentUser[key] = payload[key];
+      });
+      persistCache();
+      showToast("已保存到本地");
+      return;
+    }
 
     try {
       var res = await window.requestAppApi("saveScore", payload);
@@ -189,6 +244,21 @@
     var serialNumber = localSerial || currentUser.serialNumber;
     var unitDesc = localUnitDesc || currentUser.unitDesc || DEFAULT_UNIT_DESC;
     var remark = localRemark || currentUser.remark || "无";
+
+    // saveToDb = 0 时，本浏览器里改过的分数覆盖数据库返回值；
+    // saveToDb = 1 时以数据库为准，并清掉旧的本地成绩避免以后切回 0 时冒出旧值。
+    if (isLocalOnlyScore(currentUser)) {
+      var localScores = getLocalScores(examId);
+      if (localScores) {
+        SCORE_KEYS.forEach(function (key) {
+          if (typeof localScores[key] === "string") {
+            currentUser[key] = localScores[key];
+          }
+        });
+      }
+    } else {
+      clearLocalScores(examId);
+    }
 
     setField("pcSerialNumber", serialNumber);
     setReadOnly("pcName", currentUser.name);
