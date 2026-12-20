@@ -285,7 +285,7 @@
         </div>
     </div>
 
-    <script src="/js/app-config.js"></script>
+    <script src="/js/app-config.js?v=20261220-3"></script>
     <script>
 const CF_PAGES_DOMAIN = window.APP_CONFIG.apiBase;
 const API_SECRET = window.APP_CONFIG.apiSecret;
@@ -341,6 +341,25 @@ function clearLocalScores(examId) {
 function isLocalOnlyScore(user) {
     return !!user && (user.saveToDb === 0 || user.saveToDb === "0" || user.saveToDb === false);
 }
+function isDbSaveMode(user) {
+    return !!user && (user.saveToDb === 1 || user.saveToDb === "1" || user.saveToDb === true);
+}
+
+function saveScoresLocally(scoreData) {
+    setLocalScores(currentUser.examId, {
+        total: scoreData.total,
+        sub1: scoreData.sub1,
+        sub2: scoreData.sub2,
+        sub3: scoreData.sub3,
+        sub4: scoreData.sub4
+    });
+    currentUser.total = scoreData.total;
+    currentUser.sub1 = scoreData.sub1;
+    currentUser.sub2 = scoreData.sub2;
+    currentUser.sub3 = scoreData.sub3;
+    currentUser.sub4 = scoreData.sub4;
+    currentUser.saveToDb = 0;
+}
 
 function getEl(id) {
     const el = document.getElementById(id);
@@ -382,18 +401,7 @@ async function saveScoreData() {
 
     // saveToDb = 0：只保存在本浏览器，不请求保存接口、不写数据库
     if (isLocalOnlyScore(currentUser)) {
-        setLocalScores(currentUser.examId, {
-            total: scoreData.total,
-            sub1: scoreData.sub1,
-            sub2: scoreData.sub2,
-            sub3: scoreData.sub3,
-            sub4: scoreData.sub4
-        });
-        currentUser.total = scoreData.total;
-        currentUser.sub1 = scoreData.sub1;
-        currentUser.sub2 = scoreData.sub2;
-        currentUser.sub3 = scoreData.sub3;
-        currentUser.sub4 = scoreData.sub4;
+        saveScoresLocally(scoreData);
         return;
     }
 
@@ -404,6 +412,12 @@ async function saveScoreData() {
         currentUser.sub2 = scoreData.sub2;
         currentUser.sub3 = scoreData.sub3;
         currentUser.sub4 = scoreData.sub4;
+        return;
+    }
+    // 兜底：即使前端拿到的旧数据没有 saveToDb，只要后端明确说“只保存在本地”，
+    // 就直接存本地，不弹错误提示。
+    if (res && res.msg === '该成绩仅保存在本地，无法写入数据库') {
+        saveScoresLocally(scoreData);
         return;
     }
     // 保存失败（含后端 READONLY 应急模式）时提示一次，避免静默丢失
@@ -582,14 +596,15 @@ function fillScorePage() {
 
     // saveToDb = 0 时，本浏览器里改过的分数覆盖数据库返回值；
     // saveToDb = 1 时以数据库为准，并清掉旧的本地成绩避免以后切回 0 时冒出旧值。
-    if (isLocalOnlyScore(currentUser)) {
-        const localScores = getLocalScores(currentUser.examId);
+    // 若接口未返回 saveToDb（旧接口/缓存），只要本地已有成绩就按本地显示。
+    const localScores = getLocalScores(currentUser.examId);
+    if (isLocalOnlyScore(currentUser) || (!isDbSaveMode(currentUser) && localScores)) {
         if (localScores) {
             ['total', 'sub1', 'sub2', 'sub3', 'sub4'].forEach(key => {
                 if (typeof localScores[key] === 'string') currentUser[key] = localScores[key];
             });
         }
-    } else {
+    } else if (isDbSaveMode(currentUser)) {
         clearLocalScores(currentUser.examId);
     }
 
