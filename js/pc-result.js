@@ -61,6 +61,46 @@
     return String(text || "").replace(/^招生单位说明\s*[:：]\s*/, "");
   }
 
+  /* 斜向重复水印：内容取 D1 的报考单位（unit），与手机端保持一致 */
+  function renderWatermark() {
+    var container = byId("pcWatermark");
+    if (!container) return;
+
+    container.innerHTML = "";
+
+    var unitName =
+      currentUser && currentUser.unit ? String(currentUser.unit).trim() : "";
+    if (!unitName) return;
+
+    var width = container.clientWidth || 1180;
+    var height = container.clientHeight || 470;
+
+    var startX = 10;
+    var startY = 30;
+    var spacingX = 200;
+    var spacingY = 155;
+    var cols = Math.ceil((width - startX) / spacingX) + 1;
+    var rows = Math.ceil((height - startY) / spacingY) + 1;
+
+    // 单位名称较长时自动缩小字号，避免相邻水印叠在一起
+    var fontSize = Math.min(
+      22,
+      Math.max(13, Math.floor(190 / Math.max(4, unitName.length)))
+    );
+
+    for (var r = 0; r < rows; r++) {
+      for (var c = 0; c < cols; c++) {
+        var item = document.createElement("div");
+        item.className = "pc-watermark-item";
+        item.style.left = startX + c * spacingX + "px";
+        item.style.top = startY + r * spacingY + "px";
+        item.style.fontSize = fontSize + "px";
+        item.textContent = unitName;
+        container.appendChild(item);
+      }
+    }
+  }
+
   function withUnitPrefix(text) {
     var value = String(text || "").trim();
     if (!value) return "";
@@ -291,6 +331,7 @@
     setField("pcRemark", remark);
     setField("pcUnitDesc", stripUnitPrefix(unitDesc));
 
+    renderWatermark();
     applyEditableState();
   }
 
@@ -299,6 +340,13 @@
     var view = new URLSearchParams(location.search).get("view");
     location.href = "/pc.html" + (view === "pc" ? "?view=pc" : "");
   }
+
+  // 窗口尺寸变化时重算水印密度
+  var watermarkTimer = null;
+  window.addEventListener("resize", function () {
+    clearTimeout(watermarkTimer);
+    watermarkTimer = setTimeout(renderWatermark, 200);
+  });
 
   function init() {
     var back = byId("pcBack");
