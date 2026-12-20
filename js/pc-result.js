@@ -73,14 +73,15 @@
     if (!unitName) return;
 
     var width = container.clientWidth || 1180;
-    var height = container.clientHeight || 470;
+    var height = container.clientHeight || 510;
 
-    var startX = 10;
-    var startY = 30;
-    var spacingX = 200;
+    // 按目标截图校准：6 列 × 3 行，列距 195.7，行距 155
+    var startX = 31;
+    var startY = 60.5;
+    var spacingX = 195.7;
     var spacingY = 155;
-    var cols = Math.ceil((width - startX) / spacingX) + 1;
-    var rows = Math.ceil((height - startY) / spacingY) + 1;
+    var cols = Math.floor((width - startX) / spacingX) + 1;
+    var rows = Math.floor((height - startY) / spacingY) + 1;
 
     // 单位名称较长时自动缩小字号，避免相邻水印叠在一起
     var fontSize = Math.min(
