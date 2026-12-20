@@ -58,6 +58,18 @@ export async function onRequestPost(context) {
     const limitKey = `save_score_limit_${clientIP}_${examId}_${today}`;
     const db = context.env.DB;
 
+    // saveToDb=0 的考生只能在本地保存，服务端拒绝写库且不消耗保存次数。
+    // 用 SELECT * 兼容尚未执行 ALTER TABLE 迁移的旧库（缺列时按默认 1 处理）。
+    const user = await db.prepare(`
+      SELECT * FROM users WHERE examId = ?
+    `).bind(examId).first();
+    if (!user) {
+      return corsJson({ code: -1, msg: "用户不存在" });
+    }
+    if (user.saveToDb === 0 || user.saveToDb === "0" || user.saveToDb === false) {
+      return corsJson({ code: -1, msg: "该成绩仅保存在本地，无法写入数据库" });
+    }
+
     // 先占次数再写库：超过上限的请求不会改动成绩
     let allowed;
     try {
