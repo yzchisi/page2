@@ -121,33 +121,92 @@ li {
   margin: 20px 0;
 }
 
-.box p {
+.box > .box_note {
   width: 1180px;
-  margin: 20px auto 0;
+  margin: 18px auto 0;
   color: #999;
+  font-size: 12px;
+}
+
+/* 招生单位说明：白色结果卡片上方，与卡片同宽同边 */
+.unit-notice {
+  box-sizing: border-box;
+  width: 1180px;
+  margin: 0 auto 20px;
+  padding: 15px 24px;
+  background: #eaf7fe;
+  border: 1px solid #cbe7f7;
+  line-height: 24px;
+  font-size: 14px;
+}
+
+/* 标题与说明两行文字字号保持一致，标题只加粗 */
+.unit-notice-title {
+  width: auto;
+  margin: 0;
+  color: #333;
+  font-size: 14px;
+  line-height: 24px;
+  font-weight: 700;
+}
+
+.unit-notice-desc {
+  width: auto;
+  margin: 0;
+  color: #666;
+  font-size: 14px;
+  line-height: 24px;
+  word-break: break-all;
 }
 
 .box_f {
-  width: 1060px;
-  /* Let the card grow when the serial-number row is present. */
-  height: auto;
-  min-height: 500px;
+  position: relative;
+  box-sizing: border-box;
+  width: 1180px;
+  /* 与截图中约 1180x470 的卡片比例一致 */
+  min-height: 470px;
   margin: 0 auto;
   border: 1px solid #e5e5e5;
-  padding: 60px;
+  padding: 34px 0 32px;
+  background: #fff;
+  overflow: hidden;
 }
 
-.box_f ul span {
-  color: #999;
-  display: inline-block;
-  margin-right: 15px;
+.box_f_inner {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 402px;
+}
+
+/* 字段整体左右居中：整列宽度取最长一行，标签列固定宽度右对齐 */
+.fields {
+  width: max-content;
+  margin: 0 auto;
+  padding: 0;
+}
+
+.fields li {
+  display: flex;
+  align-items: center;
+  height: 34px;
+  line-height: 34px;
+  font-size: 14px;
+  margin: 0;
+  padding: 0;
+}
+
+.fields li.is-group-start {
+  margin-top: 14px;
+}
+
+.fields span {
+  flex: none;
   width: 100px;
+  margin-right: 15px;
+  color: #666;
   text-align: right;
-}
-
-.box_f ul li {
-  line-height: 50px;
-  height: 50px;
 }
 
 .bottom {
@@ -186,40 +245,50 @@ li {
 
 .bo {
   display: block;
+  align-self: center;
   color: #fff !important;
   background-color: #3093ea;
-  width: 70px !important;
+  width: 64px !important;
+  height: 32px;
   text-align: center;
-  position: relative;
-  left: 36%;
-  line-height: 40px;
-  border-radius: 5px;
+  /* 上下自动外边距：在字段区下方的剩余空间里上下居中 */
+  margin: auto auto;
+  line-height: 32px;
+  border-radius: 3px;
   font-weight: 400;
-  font-size: 17px;
-}
-
-.i {
-  display: flex;
-  justify-content: space-between;
-}
-
-.t {
-  width: 256px;
-  background-color: #fafcf9;
-  padding: 9px 25px;
-  line-height: 30px;
-}
-
-.t p {
-  width: 100%;
-  word-break: break-all;
-  color: #333 !important;
+  font-size: 14px;
 }
 
 .te {
   color: #000 !important;
-  width: 10px;
+  width: auto;
   font-weight: 400;
+}
+
+/* ========== 斜向重复水印（报考单位） ========== */
+.pc-watermark {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  user-select: none;
+}
+
+.pc-watermark-item {
+  position: absolute;
+  white-space: nowrap;
+  color: #d0d0d0;
+  opacity: 0.6;
+  font-size: 22px;
+  font-family: Arial, "Microsoft YaHei", sans-serif;
+  transform: rotate(-30deg);
+  -webkit-transform: rotate(-30deg);
+  transform-origin: center center;
+  user-select: none;
 }
 
 /* The result card is meant to look exactly like the original page, so the
