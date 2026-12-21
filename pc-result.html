@@ -24,10 +24,10 @@
       type="image/x-icon"
       href="/vendor/t2.chei.com.cn/yz/favicon.ico"
     />
-    <link rel="stylesheet" href="/css/pc-result.css?v=20261221-2" />
+    <link rel="stylesheet" href="/css/pc-result.css?v=20261221-3" />
   </head>
 
-  <body>
+  <body class="is-hydrating">
     <div class="top">
       <ul>
         <li style="width: 980px; height: 40px">
@@ -176,6 +176,12 @@
 
     <script src="/js/app-config.js?v=20261220-3"></script>
     <script src="/js/api.js?v=20261220-3"></script>
-    <script src="/js/pc-result.js?v=20261221-2"></script>
+    <script src="/js/pc-result.js?v=20261221-3"></script>
+    <script>
+      // 兜底：脚本加载失败时也要把内容显示出来，避免一直停留在空白状态
+      setTimeout(function () {
+        if (document.body) document.body.classList.remove("is-hydrating");
+      }, 2500);
+    </script>
   </body>
 </html>
