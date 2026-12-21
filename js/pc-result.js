@@ -376,12 +376,15 @@
       return;
     }
 
-    fillPage(data);
+    try {
+      fillPage(data);
+    } finally {
+      // 数据填好后撤掉首帧隐藏，避免从查询页跳转时闪出 "---" 占位内容
+      document.body.classList.remove("is-hydrating");
+    }
   }
 
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", init);
-  } else {
-    init();
-  }
+  // 本脚本位于 </body> 之前，DOM 已就绪，直接同步执行，
+  // 让成绩在浏览器首次绘制前就填好，而不是等 DOMContentLoaded 之后。
+  init();
 })();
