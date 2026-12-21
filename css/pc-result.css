@@ -159,6 +159,14 @@ li {
   word-break: break-all;
 }
 
+/* 首帧先隐藏 HTML 里的 "---" 占位符，等 JS 用 sessionStorage 填好再显示，
+   避免从查询页跳转过来时闪一下满是 "---" 的结果页 */
+body.is-hydrating .unit-notice-desc,
+body.is-hydrating .fields,
+body.is-hydrating .bo {
+  visibility: hidden;
+}
+
 .box_f {
   position: relative;
   box-sizing: border-box;
